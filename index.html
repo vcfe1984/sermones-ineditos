@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sermones inéditos</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Sermones, pláticas y artículos inéditos del P. Carlos Buela — lectura y búsqueda sin conexión.">
+<meta name="theme-color" content="#F6F5F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sermones">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script>
+  try {
+    var s = JSON.parse(localStorage.getItem('sermones.settings') || '{}');
+    if (s.theme && s.theme !== 'auto') document.documentElement.dataset.theme = s.theme;
+    if (s.size) document.documentElement.style.setProperty('--read-size', s.size + 'px');
+  } catch (e) {}
+</script>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <button class="icon-btn only-doc" id="btn-back" aria-label="Volver" title="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="icon-btn only-doc" id="btn-toc" aria-label="Índice" title="Índice"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <a class="brand" href="#/" aria-label="Inicio">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 4v24M9 11h14"/></svg></span>
+      <span class="brand-text"><span class="brand-title">Sermones inéditos</span><span class="brand-sub">P. Carlos Buela</span></span>
+    </a>
+    <span class="doc-title only-doc" id="bar-doc-title"></span>
+    <nav class="actions">
+      <button class="icon-btn" id="btn-search" aria-label="Buscar" title="Buscar  ( / )"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
+      <button class="icon-btn" id="btn-marks" aria-label="Guardados" title="Guardados"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></button>
+      <button class="icon-btn" id="btn-settings" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 19h3.5M11 19h9M4 5h9M16.5 5H20M4 12h5M12.5 12H20"/><circle cx="9.25" cy="19" r="1.9"/><circle cx="14.75" cy="5" r="1.9"/><circle cx="10.75" cy="12" r="1.9"/></svg></button>
+    </nav>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+
+<aside class="drawer" id="toc" aria-label="Índice del texto" aria-hidden="true">
+  <div class="drawer-head"><div><div class="overline">Índice</div><div class="drawer-title" id="toc-title"></div></div>
+    <button class="icon-btn" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <ol class="toc-list" id="toc-list"></ol>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<div class="findbar" id="findbar" hidden>
+  <span id="find-n"></span>
+  <button class="icon-btn" id="find-prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+  <button class="icon-btn" id="find-next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button class="icon-btn" id="find-x" aria-label="Quitar resaltado"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+
+<div class="sheet" id="settings" role="dialog" aria-modal="true" aria-label="Ajustes" aria-hidden="true">
+  <div class="sheet-card">
+    <div class="sheet-head"><h2>Ajustes</h2><button class="icon-btn" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="field"><div class="field-label">Apariencia</div>
+      <div class="seg" id="seg-theme"><button data-v="auto">Automático</button><button data-v="light">Claro</button><button data-v="sepia">Sepia</button><button data-v="dark">Oscuro</button></div></div>
+    <div class="field"><div class="field-label">Tamaño del texto <span id="size-val"></span></div>
+      <div class="size-row"><span class="aa small">A</span><input type="range" id="size" min="15" max="30" step="1" aria-label="Tamaño del texto"><span class="aa big">A</span></div></div>
+    <div class="field"><div class="field-label">Tipografía</div>
+      <div class="seg" id="seg-font"><button data-v="serif">Clásica</button><button data-v="sans">Moderna</button></div></div>
+    <div class="field about"><div class="field-label">Sin conexión</div>
+      <p id="offline-line" class="muted"></p><div class="dl" id="dl" hidden><i></i></div>
+      <div class="row-btns"><button class="btn" id="btn-text" hidden>Descargar los textos</button><button class="btn" id="btn-img" hidden></button></div>
+    </div>
+    <div class="field about"><div class="field-label">Aplicación</div>
+      <p id="about-line" class="muted"></p>
+      <div class="row-btns"><button class="btn" id="btn-update">Buscar actualizaciones</button><button class="btn ghost" id="btn-install" hidden>Instalar la aplicación</button></div>
+      <p id="ios-hint" class="muted small" hidden>En iPhone o iPad: pulse <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.</p>
+    </div>
+  </div>
+</div>
+<div class="pop" id="pop" role="dialog" aria-hidden="true"><div class="pop-in" id="pop-in"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js" defer></script>
+</body>
+</html>
